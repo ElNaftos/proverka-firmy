@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERZE = "0.2.0"
+VERZE = "0.2.1"
 UA = f"proverka-firmy/{VERZE} (+skill pro Claude Code)"
 TIMEOUT = 25
 
@@ -190,7 +190,8 @@ def ares_rejstrik(ico: str) -> dict:
                 podil = None
                 if podily:
                     v = podily[0].get("velikostPodilu") or {}
-                    podil = f"{v.get('hodnota')} %" if v.get("typObnos") == "PROCENTA" else v.get("hodnota")
+                    h = str(v.get("hodnota") or "")
+                    podil = f"{h.replace(';00', '').replace(';', ',')} %" if v.get("typObnos") == "PROCENTA" else h
                 vlastnici.append({"jmeno": _jmeno_osoby(osoba), "podil": podil, "od": s.get("datumZapisu")})
 
     kapital = None

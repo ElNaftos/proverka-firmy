@@ -10,7 +10,11 @@ dostat pár čísel, kterým laik rozumí.
    ve výroční zprávě často až ve druhé polovině. Čti po částech (například po deseti stranách).
 3. Pokud je v prostředí `pdftotext`, zkus nejdřív `pdftotext -layout soubor.pdf -` a hledej řádky „AKTIVA CELKEM“,
    „Vlastní kapitál“, „Tržby“, „Výsledek hospodaření za účetní období“. U skenů text nevyjde, pak čti stránky jako obrázky.
-4. Jedna závěrka obsahuje běžný i minulý rok. Ze tří souborů tak bývá čtyřletá řada. Když se čísla za stejný rok ve
+   Když prostředí neumí číst PDF přímo, převeď stránky na obrázky (`pdftoppm -r 100 -png soubor.pdf strana`) a čti ty.
+4. Závěrka bývá rozdělená do více souborů (rozvaha, výkaz, příloha, zpráva auditora). Nástroj stáhne všechny za daný
+   rok; začni rozvahou a výkazem. Zpráva auditora bývá samostatná listina bez roku v názvu, najdeš ji v odkazu na
+   sbírku listin.
+5. Jedna závěrka obsahuje běžný i minulý rok. Ze tří souborů tak bývá čtyřletá řada. Když se čísla za stejný rok ve
    dvou souborech liší, uveď novější a zmiň to.
 
 ## Co vypsat
