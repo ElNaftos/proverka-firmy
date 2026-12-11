@@ -1,0 +1,14 @@
+{
+  "name": "proverka-firmy",
+  "description": "Skill pro Claude Code: prověrka české firmy z veřejných rejstříků.",
+  "owner": {
+    "name": "ElNaftos"
+  },
+  "plugins": [
+    {
+      "name": "proverka-firmy",
+      "source": "./",
+      "description": "Prověrka české firmy z veřejných rejstříků – lidsky a česky."
+    }
+  ]
+}
