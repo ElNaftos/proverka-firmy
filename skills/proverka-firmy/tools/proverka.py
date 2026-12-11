@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-VERZE = "0.1.0"
+VERZE = "0.2.0"
 UA = f"proverka-firmy/{VERZE} (+skill pro Claude Code)"
 TIMEOUT = 25
 
@@ -279,28 +279,39 @@ def insolvence(ico: str) -> dict:
     return {"rizeni": rizeni, "zdroj": "https://isir.justice.cz"}
 
 
-def sbirka_listin(ico: str) -> dict:
+def listiny(ico: str) -> tuple[list[dict], str | None]:
+    """Všechny listiny firmy ze sbírky listin, nejnovější první. Vrací (listiny, odkaz na seznam)."""
     stranka = _http(f"{JUSTICE}/rejstrik-$firma?ico={ico}").decode("utf-8", "replace")
     m = re.search(r"vypis-sl-firma\?subjektId=(\d+)", stranka)
     if not m:
-        return {"nalezeno": False, "roky_ucetnich_zaverek": [], "zdroj": f"{JUSTICE}/rejstrik-$firma?ico={ico}"}
+        return [], None
     url = f"{JUSTICE}/vypis-sl-firma?subjektId={m.group(1)}"
     t = _http(url).decode("utf-8", "replace")
-    listiny, roky = [], set()
+    vysledek = []
     for radek in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
         bunky = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", b))).strip()
                  for b in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", radek, re.S)]
         if len(bunky) < 5 or "/SL" not in bunky[0]:
             continue
-        typ = bunky[1]
-        listiny.append({"znacka": bunky[0], "typ": typ, "vznik": bunky[2], "doslo": bunky[3], "zalozeno": bunky[4]})
-        if "účetní závěrka" in typ.lower():
-            roky.update(int(r) for r in re.findall(r"účetní závěrka\s*\[(\d{4})\]", typ, re.I))
+        odkaz = re.search(r'href="\.?/?(vypis-sl-detail\?[^"]+)"', radek)
+        vysledek.append({
+            "znacka": bunky[0], "typ": bunky[1], "vznik": bunky[2], "doslo": bunky[3], "zalozeno": bunky[4],
+            "roky_zaverky": sorted({int(r) for r in re.findall(r"účetní závěrka\s*\[(\d{4})\]", bunky[1], re.I)}),
+            "detail": f"{JUSTICE}/{html.unescape(odkaz.group(1))}" if odkaz else None,
+        })
+    return vysledek, url
+
+
+def sbirka_listin(ico: str) -> dict:
+    vse, url = listiny(ico)
+    if url is None:
+        return {"nalezeno": False, "roky_ucetnich_zaverek": [], "zdroj": f"{JUSTICE}/rejstrik-$firma?ico={ico}"}
+    roky = {r for l in vse for r in l["roky_zaverky"]}
     return {
         "nalezeno": True,
-        "pocet_listin": len(listiny),
+        "pocet_listin": len(vse),
         "roky_ucetnich_zaverek": sorted(roky, reverse=True)[:8],
-        "posledni_listiny": listiny[:6],
+        "posledni_listiny": [{k: l[k] for k in ("znacka", "typ", "vznik", "doslo", "zalozeno")} for l in vse[:6]],
         "zdroj": url,
     }
 

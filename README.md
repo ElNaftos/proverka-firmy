@@ -15,6 +15,20 @@ akciová společnost, U Trezorky 921/2, Jinonice, 15800 Praha 5
 [ok] Plátce DPH, není veden jako nespolehlivý.  (registr plátců DPH)
 ```
 
+## Tři věci, které umí
+
+1. **Prověrka.** Pět rejstříků naráz, výsledek s odkazy na zdroje.
+2. **Hospodaření.** Stáhne účetní závěrky ze sbírky listin a Claude z nich vyčte tržby, zisk, vlastní kapitál a dluhy za poslední roky. I ze skenů.
+3. **Hlídání.** Dáte mu seznam dodavatelů nebo odběratelů. Kdykoli se zeptáte, řekne jen to, co se změnilo: nová insolvence, nespolehlivý plátce, jiné vedení, nové sídlo.
+
+```text
+> změnilo se něco u mých dodavatelů?
+
+[!!] Sberbank CZ: nový záznam v insolvenčním rejstříku INS 12575/2022 (KONKURS)
+[ !] Alza.cz: ve vedení přibyl Aleš Zavoral, předseda představenstva
+     Ostatních 14 firem beze změny.
+```
+
 ## K čemu to je
 
 - Dodavatel chce zálohu předem.
@@ -43,12 +57,19 @@ V Claude Code:
 /plugin install proverka-firmy@proverka-firmy
 ```
 
-Pak stačí napsat: `prověř firmu <název nebo IČO>`.
+Pak stačí napsat:
 
-Nástroj jde spustit i samostatně, potřebuje jen Python 3.9+:
+- `prověř firmu <název nebo IČO>`
+- `jak hospodaří <firma>?`
+- `hlídej mi tyhle firmy: <IČO>, <IČO>…` a později `změnilo se u nich něco?`
+
+Nástroje jdou spustit i samostatně, potřebují jen Python 3.9+:
 
 ```bash
 python3 skills/proverka-firmy/tools/proverka.py 27082440 --text
+python3 skills/proverka-firmy/tools/zaverka.py 27082440 --roky 3
+python3 skills/proverka-firmy/tools/hlidac.py pridej 27082440 03024130
+python3 skills/proverka-firmy/tools/hlidac.py zkontroluj
 ```
 
 ## Zásady
@@ -60,7 +81,7 @@ python3 skills/proverka-firmy/tools/proverka.py 27082440 --text
 
 ## Co neumí
 
-Tržby a dluhy (jsou v závěrkách, které zatím nečte), exekuce na firmu (evidence je placená), soudní spory, zahraniční firmy. Není to právní rada.
+Exekuce na firmu (evidence je placená), soudní spory, zahraniční firmy. Není to právní rada.
 
 ## Vývoj
 

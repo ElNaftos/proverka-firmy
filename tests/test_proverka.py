@@ -80,5 +80,36 @@ class Pravidla(unittest.TestCase):
         self.assertEqual(p._jmeno_osoby(c), "Jan Novák")
 
 
+class Hlidani(unittest.TestCase):
+    def setUp(self):
+        import hlidac
+        self.h = hlidac
+        self.stary = {"nazev": "A s.r.o.", "sidlo": "X 1", "zanik": None, "vedeni": ["Jan Novák – Jednatel"],
+                      "vlastnici": ["Jan Novák"], "kapital": 200000.0, "insolvence": [],
+                      "nespolehlivy_platce": "NE", "posledni_zaverka": 2023}
+
+    def test_beze_zmeny(self):
+        self.assertEqual(self.h.rozdil(self.stary, dict(self.stary)), [])
+
+    def test_nova_insolvence_je_cervena(self):
+        novy = dict(self.stary, insolvence=["INS 5/2026 (NEVYRIZENA)"])
+        z = self.h.rozdil(self.stary, novy)
+        self.assertEqual([x["uroven"] for x in z], ["cervena"])
+
+    def test_zmena_vedeni(self):
+        novy = dict(self.stary, vedeni=["Petr Svoboda – Jednatel"])
+        texty = [x["text"] for x in self.h.rozdil(self.stary, novy)]
+        self.assertTrue(any("přibyl: Petr Svoboda" in t for t in texty))
+        self.assertTrue(any("skončil: Jan Novák" in t for t in texty))
+
+    def test_vypadek_zdroje_nehlasi_zmenu(self):
+        novy = dict(self.stary, insolvence=None, vedeni=None, nespolehlivy_platce=None)
+        self.assertEqual(self.h.rozdil(self.stary, novy), [])
+
+    def test_nespolehlivy_platce(self):
+        novy = dict(self.stary, nespolehlivy_platce="ANO")
+        self.assertEqual(self.h.rozdil(self.stary, novy)[0]["uroven"], "cervena")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -47,7 +47,7 @@ firmy, ale vypovídá o jeho finanční situaci.
 
 ## Co nástroj neumí
 
-- Tržby, zisk, dluhy: jsou v účetní závěrce (PDF ve sbírce listin), nástroj ji nečte.
+- Tržby, zisk, dluhy `proverka.py` nevrací. Jsou v účetní závěrce, viz `zaverky.md`.
 - Exekuce na firmu samotnou: Centrální evidence exekucí je placená.
 - Soudní spory, recenze, pověst.
 - Skutečného majitele: evidence skutečných majitelů je veřejná jen částečně.
